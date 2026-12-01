@@ -1,0 +1,251 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:DT-{#####}",
+ "creation": "2026-12-01 11:17:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "marketplace_order",
+  "customer_name",
+  "customer_phone",
+  "column_break_3",
+  "status",
+  "priority",
+  "assigned_rider",
+  "section_break_7",
+  "delivery_address",
+  "pincode",
+  "city",
+  "column_break_11",
+  "cod_amount",
+  "payment_status",
+  "payment_mode",
+  "cod_payment_status",
+  "cod_qr_id",
+  "cod_qr_image",
+  "cod_otp_sent_at",
+  "cod_otp_verified",
+  "section_break_13",
+  "payout",
+  "assigned_at",
+  "picked_up_at",
+  "delivered_at",
+  "proof_of_delivery",
+  "delivery_notes",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "marketplace_order",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Marketplace Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "customer_phone",
+   "fieldtype": "Data",
+   "label": "Customer Phone"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nAssigned\nPicked Up\nOut for Delivery\nDelivered\nFailed\nCancelled",
+   "reqd": 1
+  },
+  {
+   "default": "Normal",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Normal\nHigh\nUrgent"
+  },
+  {
+   "fieldname": "assigned_rider",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Rider",
+   "options": "Rider"
+  },
+  {
+   "fieldname": "section_break_7",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "delivery_address",
+   "fieldtype": "Small Text",
+   "label": "Delivery Address"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "cod_amount",
+   "fieldtype": "Currency",
+   "label": "COD Amount"
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "label": "Payment Status",
+   "options": "Unpaid\nPaid\nCOD Collected\nRefunded"
+  },
+  {
+   "fieldname": "payment_mode",
+   "fieldtype": "Select",
+   "label": "Payment Mode",
+   "options": "Prepaid\nCOD"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "cod_payment_status",
+   "fieldtype": "Select",
+   "label": "COD Payment Status",
+   "options": "Pending\nPaid"
+  },
+  {
+   "fieldname": "cod_qr_id",
+   "fieldtype": "Data",
+   "label": "COD Razorpay QR ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cod_qr_image",
+   "fieldtype": "Data",
+   "label": "COD QR Image URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cod_otp_sent_at",
+   "fieldtype": "Datetime",
+   "label": "COD OTP Sent At",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "cod_otp_verified",
+   "fieldtype": "Check",
+   "label": "COD OTP Verified"
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "payout",
+   "fieldtype": "Currency",
+   "label": "Payout (INR)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "assigned_at",
+   "fieldtype": "Datetime",
+   "label": "Assigned At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "picked_up_at",
+   "fieldtype": "Datetime",
+   "label": "Picked Up At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "delivered_at",
+   "fieldtype": "Datetime",
+   "label": "Delivered At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "proof_of_delivery",
+   "fieldtype": "Attach Image",
+   "label": "Proof of Delivery"
+  },
+  {
+   "fieldname": "delivery_notes",
+   "fieldtype": "Small Text",
+   "label": "Delivery Notes"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Delivery Task Item"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 11:17:00.000000",
+ "modified_by": "Administrator",
+ "module": "VyapRider",
+ "name": "Delivery Task",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Rider Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Rider",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "marketplace_order"
+}

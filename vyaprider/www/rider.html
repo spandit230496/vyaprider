@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VyapRider — Rider App</title>
+<style>
+:root {
+  --purple: #7d58ba;
+  --purple-bright: #8a63c9;
+  --purple-light: #f0e9fb;
+  --purple-dark: #5d3e94;
+  --bg: #f5f5f6;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+  --white: #ffffff;
+  --border: #e5e7eb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; }
+.hidden { display: none !important; }
+
+/* ---------- Header ---------- */
+.header {
+  background: var(--purple);
+  color: #fff;
+  padding: 14px 16px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.header-row { display: flex; align-items: center; justify-content: space-between; }
+.brand { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+.brand span { color: #fff; }
+.brand .accent { color: #ffd166; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.online-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; display: inline-block; margin-right: 5px; }
+.offline-dot { background: #9ca3af; }
+
+/* ---------- Login ---------- */
+.login-screen { padding: 40px 24px; }
+.login-logo {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: var(--purple); display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px; font-size: 34px; color: #fff;
+}
+.login-title { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.login-sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.input {
+  width: 100%; padding: 14px 16px; border: 1.5px solid var(--border);
+  border-radius: 12px; font-size: 16px; background: #fff; outline: none;
+  transition: border-color 0.15s;
+}
+.input:focus { border-color: var(--purple); }
+.otp-grid { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.otp-input {
+  width: 48px; height: 56px; text-align: center; font-size: 22px; font-weight: 700;
+  border: 1.5px solid var(--border); border-radius: 12px; outline: none; background: #fff;
+}
+.otp-input:focus { border-color: var(--purple); }
+.btn {
+  width: 100%; padding: 15px; border: none; border-radius: 12px;
+  background: var(--purple); color: #fff; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-outline {
+  background: #fff; color: var(--purple); border: 1.5px solid var(--purple);
+}
+.btn-green { background: var(--green); }
+.btn-amber { background: var(--amber); }
+.btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; width: auto; }
+.resend { text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
+.resend a { color: var(--purple); font-weight: 600; text-decoration: none; }
+.error-msg {
+  background: #fef2f2; color: var(--red); padding: 10px 14px; border-radius: 10px;
+  font-size: 13px; margin-bottom: 16px; border: 1px solid #fecaca; display: none;
+}
+.error-msg.show { display: block; }
+.test-hint {
+  background: #fffbeb; color: #92400e; padding: 8px 12px; border-radius: 10px;
+  font-size: 12px; margin-bottom: 12px; border: 1px solid #fde68a; display: none;
+}
+.test-hint.show { display: block; }
+
+/* ---------- Dashboard ---------- */
+.dash { padding: 16px; }
+.profile-card {
+  background: var(--white); border-radius: 16px; padding: 18px;
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%; background: var(--purple-light);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800;
+  color: var(--purple); overflow: hidden; flex-shrink: 0;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-info { flex: 1; min-width: 0; }
+.profile-name { font-size: 17px; font-weight: 700; }
+.profile-phone { font-size: 13px; color: var(--muted); }
+.status-chip {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; background: #dcfce7; color: var(--green); margin-top: 6px;
+}
+.status-chip.offline { background: #f3f4f6; color: var(--muted); }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--white); border-radius: 14px; padding: 14px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.stat-num { font-size: 22px; font-weight: 800; color: var(--purple); }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+.tab {
+  padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: var(--white); color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
+}
+.tab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+.task-card {
+  background: var(--white); border-radius: 14px; padding: 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.task-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.task-order { font-size: 15px; font-weight: 700; }
+.task-status {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+.st-Assigned { background: #fef3c7; color: var(--amber); }
+.st-Picked { background: #dbeafe; color: #2563eb; }
+.st-Out { background: #ede9fe; color: var(--purple); }
+.st-Delivered { background: #dcfce7; color: var(--green); }
+.st-Failed { background: #fee2e2; color: var(--red); }
+.task-cust { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.task-addr { font-size: 13px; color: var(--text); line-height: 1.4; margin-bottom: 8px; }
+.task-meta { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.task-actions { display: flex; gap: 8px; }
+.task-actions .btn { flex: 1; }
+.empty {
+  text-align: center; padding: 48px 20px; color: var(--muted);
+}
+.empty .emoji { font-size: 44px; margin-bottom: 12px; }
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border);
+  display: flex; z-index: 60; box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+.nav-item {
+  flex: 1; padding: 10px 4px 12px; text-align: center; cursor: pointer;
+  font-size: 11px; color: var(--muted);
+}
+.nav-item.active { color: var(--purple); font-weight: 700; }
+.nav-item .nav-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+.pad-bottom { padding-bottom: 70px; }
+
+/* ---------- Modal ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal {
+  background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 480px;
+  padding: 24px 20px 30px; max-height: 85vh; overflow-y: auto;
+}
+.modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+.modal .btn { margin-top: 16px; }
+.close-x {
+  position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+  border-radius: 50%; background: #f3f4f6; border: none; font-size: 16px; cursor: pointer;
+}
+.pod-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+/* COD payment screen */
+.cod-pay-wrap { text-align: center; padding: 6px 0 2px; }
+.cod-amount { font-size: 30px; font-weight: 800; color: var(--purple); }
+.cod-hint { font-size: 13px; color: var(--muted); margin: 6px 0 12px; }
+.cod-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 240px; background: #fff; border: 1px dashed var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+.cod-qr-img { width: 220px; height: 220px; object-fit: contain; }
+.cod-qr-fallback { font-size: 13px; color: var(--red); max-width: 260px; line-height: 1.5; }
+.cod-qr-status { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.cod-paid-ok { font-size: 16px; font-weight: 700; color: var(--green); }
+.cod-paid-banner { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 9px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.cod-otp-actions { display: flex; gap: 8px; margin-top: 6px; }
+.cod-otp-actions .btn { flex: 1; }
+.cod-pod-head { font-weight: 700; font-size: 15px; margin: 6px 0 4px; }
+.spinner { width: 26px; height: 26px; border: 3px solid #e9e3f5; border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+  background: #111827; color: #fff; padding: 10px 20px; border-radius: 24px;
+  font-size: 13px; z-index: 200; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+  max-width: 90%; text-align: center;
+}
+.toast.show { opacity: 1; }
+
+/* Profile / Payout / Settings screens */
+.back-btn {
+  background: rgba(255,255,255,0.2); border: none; color: #fff; width: 34px; height: 34px;
+  border-radius: 50%; font-size: 18px; cursor: pointer;
+}
+.form-card {
+  background: var(--white); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.form-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+.form-subtitle {
+  font-size: 13px; font-weight: 700; color: var(--purple); text-transform: uppercase;
+  letter-spacing: 0.3px; margin: 14px 0 10px;
+}
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle { width: 22px; height: 22px; accent-color: var(--purple); }
+.menu-card {
+  background: var(--white); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.menu-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 18px; border-bottom: 1px solid var(--border); font-size: 14px;
+  font-weight: 600; cursor: pointer;
+}
+.menu-row:last-child { border-bottom: none; }
+.menu-row span:last-child { color: var(--muted); }
+.payout-balance {
+  background: linear-gradient(135deg, var(--purple), var(--purple-bright));
+  color: #fff; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 8px;
+}
+.pb-label { font-size: 13px; opacity: 0.9; }
+.pb-amount { font-size: 34px; font-weight: 800; margin-top: 4px; }
+.payout-item {
+  background: var(--white); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center;
+}
+.pi-left .pi-amt { font-weight: 800; font-size: 15px; }
+.pi-left .pi-date { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.pi-status {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+.pi-Paid { background: #dcfce7; color: var(--green); }
+.pi-Pending { background: #fef3c7; color: var(--amber); }
+.pi-Processing { background: #dbeafe; color: #2563eb; }
+.pi-Rejected { background: #fee2e2; color: var(--red); }
+.pi-Cancelled { background: #f3f4f6; color: var(--muted); }
+.pi-ref { font-size: 11px; color: #2563eb; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-logo">🛵</div>
+    <div class="login-title">VyapRider</div>
+    <div class="login-sub">Login with your phone number to start delivering</div>
+
+    <div class="error-msg" id="loginError"></div>
+    <div class="test-hint" id="testHint"></div>
+
+    <!-- Step 1: phone -->
+    <div id="stepPhone">
+      <div class="field">
+        <label>Phone Number</label>
+        <input class="input" id="phoneInput" type="tel" inputmode="numeric" maxlength="10"
+               placeholder="10-digit mobile number" autocomplete="tel">
+      </div>
+      <button class="btn" id="sendOtpBtn" onclick="sendOtp()">Get OTP</button>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div id="stepOtp" class="hidden">
+      <div class="field" style="text-align:center;">
+        <label>Enter OTP sent to <b id="otpPhone"></b></label>
+      </div>
+      <div class="otp-grid" id="otpGrid">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+        <input class="otp-input" maxlength="1" inputmode="numeric">
+      </div>
+      <button class="btn" id="verifyOtpBtn" onclick="verifyOtp()">Verify &amp; Login</button>
+      <div class="resend" id="resendWrap">
+        <span id="resendTimer"></span>
+        <a href="#" id="resendLink" class="hidden" onclick="event.preventDefault(); sendOtp(true);">Resend OTP</a>
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <a href="#" style="color:var(--purple);font-weight:600;text-decoration:none;font-size:14px;"
+           onclick="event.preventDefault(); backToPhone();">← Change number</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="hidden" id="dashScreen">
+    <div class="header">
+      <div class="header-row">
+        <div class="brand">Vyap<span class="accent">Rider</span></div>
+        <div class="header-actions">
+          <span id="onlinePill" style="font-size:12px;font-weight:600;background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:20px;">
+            <span class="online-dot" id="onlineDot"></span><span id="onlineLabel">Online</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash pad-bottom">
+      <!-- Profile (tappable → opens profile) -->
+      <div class="profile-card" onclick="openProfile()" style="cursor:pointer;">
+        <div class="avatar" id="avatarEl">🛵</div>
+        <div class="profile-info">
+          <div class="profile-name" id="riderName">Rider</div>
+          <div class="profile-phone" id="riderPhone"></div>
+          <span class="status-chip" id="riderStatusChip"><span id="riderStatusText">Available</span></span>
+        </div>
+        <div style="color:var(--muted);font-size:20px;">›</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="statToday">0</div><div class="stat-label">Today</div></div>
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-card" onclick="goTo('payout')" style="cursor:pointer;" title="View Payouts">
+          <div class="stat-num" id="statEarnings">₹0</div><div class="stat-label">Earnings ›</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="" onclick="setTab('')">All</div>
+        <div class="tab" data-tab="Pending" onclick="setTab('Pending')">Pending</div>
+        <div class="tab" data-tab="Assigned" onclick="setTab('Assigned')">Assigned</div>
+        <div class="tab" data-tab="Picked Up" onclick="setTab('Picked Up')">Picked Up</div>
+        <div class="tab" data-tab="Out for Delivery" onclick="setTab('Out for Delivery')">Out for Delivery</div>
+        <div class="tab" data-tab="Delivered" onclick="setTab('Delivered')">Delivered</div>
+      </div>
+
+      <!-- Tasks -->
+      <div id="taskList">
+        <div class="empty"><div class="emoji">📦</div>No tasks yet</div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon">🏠</span>Home</div>
+      <div class="nav-item" onclick="toggleOnline()"><span class="nav-icon" id="navOnlineIcon">⚡</span><span id="navOnlineLabel">Go Online</span></div>
+      <div class="nav-item" onclick="goTo('profile')"><span class="nav-icon">👤</span>Profile</div>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="hidden" id="profileScreen">
+    <div class="header">
+      <div class="header-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="back-btn" onclick="goTo('dashboard')">←</button>
+          <div class="brand" style="font-size:16px;">My Profile</div>
+        </div>
+      </div>
+    </div>
+    <div class="dash pad-bottom">
+      <!-- Photo -->
+      <div style="text-align:center;margin:8px 0 20px;">
+        <div class="avatar" id="profileAvatar" style="width:90px;height:90px;font-size:38px;margin:0 auto;cursor:pointer;border:3px solid var(--purple-light);" onclick="document.getElementById('profilePhotoInput').click()">🛵</div>
+        <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="onProfilePhotoPick(this)">
+        <div style="font-size:13px;color:var(--purple);font-weight:600;margin-top:8px;cursor:pointer;" onclick="document.getElementById('profilePhotoInput').click()">📷 Add / Change Photo</div>
+      </div>
+
+      <!-- Personal details -->
+      <div class="form-card">
+        <div class="form-title">Personal Details</div>
+        <div class="field"><label>Full Name</label><input class="input" id="pfName"></div>
+        <div class="field"><label>Phone</label><input class="input" id="pfPhone" inputmode="numeric" maxlength="10"></div>
+        <div class="field"><label>Email</label><input class="input" id="pfEmail" type="email"></div>
+        <div class="field"><label>Aadhaar Number</label><input class="input" id="pfAadhaar" inputmode="numeric" maxlength="12" placeholder="Optional"></div>
+        <div class="form-subtitle">Vehicle</div>
+        <div class="field"><label>Vehicle Type</label>
+          <select class="input" id="pfVehicle">
+            <option value="">Select</option><option>Bike</option><option>Scooter</option><option>Cycle</option>
+            <option>Car</option><option>Van</option><option>Walking</option>
+          </select>
+        </div>
+        <div class="field"><label>Vehicle Number</label><input class="input" id="pfVehicleNo" placeholder="e.g. MH01AB1234"></div>
+        <div class="field"><label>Current Location</label><input class="input" id="pfLocation" placeholder="e.g. Andheri East, Mumbai"></div>
+      </div>
+
+      <!-- Payout bank -->
+      <div class="form-card">
+        <div class="form-title">Payout Details</div>
+        <div class="form-subtitle">Bank</div>
+        <div class="field"><label>Account Holder</label><input class="input" id="pfAccHolder"></div>
+        <div class="field"><label>Bank Name</label><input class="input" id="pfBank"></div>
+        <div class="field"><label>Account Number</label><input class="input" id="pfAccNo" inputmode="numeric"></div>
+        <div class="field"><label>IFSC Code</label><input class="input" id="pfIfsc" placeholder="e.g. HDFC0001234"></div>
+        <div class="form-subtitle">UPI</div>
+        <div class="field"><label>UPI ID</label><input class="input" id="pfUpi" placeholder="e.g. name@upi"></div>
+      </div>
+
+      <button class="btn" onclick="saveProfile()">💾 Save Profile</button>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- PAYOUT SCREEN -->
+  <div class="hidden" id="payoutScreen">
+    <div class="header">
+      <div class="header-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="back-btn" onclick="goTo('profile')">←</button>
+          <div class="brand" style="font-size:16px;">Payouts</div>
+        </div>
+      </div>
+    </div>
+    <div class="dash pad-bottom">
+      <div class="payout-balance">
+        <div class="pb-label">Available Earnings</div>
+        <div class="pb-amount" id="pbAmount">₹0</div>
+        <button class="btn btn-green" style="margin-top:12px;" onclick="openPayoutRequest()">💸 Request Payout</button>
+      </div>
+      <div class="form-title" style="margin:20px 0 10px;">History</div>
+      <div id="payoutList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS SCREEN -->
+  <div class="hidden" id="settingsScreen">
+    <div class="header">
+      <div class="header-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="back-btn" onclick="goTo('profile')">←</button>
+          <div class="brand" style="font-size:16px;">Settings</div>
+        </div>
+      </div>
+    </div>
+    <div class="dash pad-bottom">
+      <div class="form-card">
+        <div class="form-title">Preferences</div>
+        <div class="field"><label>Preferred Language</label>
+          <select class="input" id="stLang">
+            <option>English</option><option>Hindi</option><option>Gujarati</option>
+            <option>Marathi</option><option>Telugu</option><option>Tamil</option><option>Kannada</option>
+          </select>
+        </div>
+        <div class="toggle-row"><span>Enable Notifications</span><input type="checkbox" id="stNotif" class="toggle"></div>
+        <div class="toggle-row"><span>Accept New Orders</span><input type="checkbox" id="stAccept" class="toggle"></div>
+      </div>
+      <button class="btn" onclick="saveSettings()">💾 Save Settings</button>
+      <div class="form-title" style="margin:24px 0 10px;">Account</div>
+      <div class="menu-card">
+        <div class="menu-row" onclick="goTo('profile')"><span>👤 Edit Profile</span><span>›</span></div>
+        <div class="menu-row" onclick="goTo('payout')"><span>💸 Payouts</span><span>›</span></div>
+        <div class="menu-row" onclick="toggleOnline()"><span id="stOnlineLabel">⚡ Go Online</span><span>›</span></div>
+        <div class="menu-row" onclick="logout()" style="color:var(--red);"><span>🚪 Logout</span><span>›</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delivery modal -->
+<div class="modal-overlay hidden" id="taskModal">
+  <div class="modal">
+    <button class="close-x" onclick="closeTaskModal()">✕</button>
+    <div class="modal-title" id="modalTitle">Delivery</div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = "/api/method/vyaprider.api";
+var state = { phone: "", otp: "", rider: null, profile: null, tasks: [], currentTab: "", timer: null };
+var otpSent = false;
+var resendSeconds = 30;
+
+/* ---------------- API helpers ---------------- */
+async function api(method, params, opts) {
+  opts = opts || {};
+  var body = new URLSearchParams();
+  if (params) {
+    for (var k in params) {
+      if (params[k] !== null && params[k] !== undefined) body.append(k, params[k]);
+    }
+  }
+  var url = API + "." + method;
+  if (opts.method === "GET" && params) {
+    var qs = body.toString();
+    url += (url.indexOf("?") >= 0 ? "&" : "?") + qs;
+  }
+  var res = await fetch(url, {
+    method: opts.method || (params ? "POST" : "GET"),
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Frappe-CSRF-Token": getCsrf() },
+    body: (params && opts.method !== "GET") ? body.toString() : undefined,
+    credentials: "include"
+  });
+  var data = await res.json();
+  if (data.exception) { throw new Error(cleanMsg(data.exception)); }
+  return data.message;
+}
+function getCsrf() {
+  var c = document.cookie.split("; ").find(function(r){ return r.indexOf("csrf_token=") === 0; });
+  return c ? decodeURIComponent(c.split("=")[1]) : "";
+}
+function cleanMsg(s) {
+  var m = s.match(/<[^>]*>([^<]*)<\/[^>]*>/g);
+  if (m && m.length) { return m.map(function(x){ return x.replace(/<[^>]*>/g, ""); }).join(" "); }
+  return s.replace(/<[^>]*>/g, "").replace(/\[|\]/g, "");
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2500);
+}
+
+/* ---------------- Login flow ---------------- */
+function showError(msg) {
+  var el = document.getElementById("loginError");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(function(){ el.classList.remove("show"); }, 4000);
+}
+function backToPhone() {
+  document.getElementById("stepOtp").classList.add("hidden");
+  document.getElementById("stepPhone").classList.remove("hidden");
+}
+async function sendOtp(isResend) {
+  var phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
+  if (phone.length !== 10) { showError("Enter a valid 10-digit mobile number"); return; }
+  var btn = document.getElementById("sendOtpBtn");
+  btn.disabled = true; btn.textContent = "Sending...";
+  try {
+    var res = await api("send_otp", { phone: phone });
+    state.phone = phone;
+    otpSent = true;
+    document.getElementById("otpPhone").textContent = phone;
+    document.getElementById("stepPhone").classList.add("hidden");
+    document.getElementById("stepOtp").classList.remove("hidden");
+    // test-mode auto-fill
+    if (res.test_otp) {
+      document.getElementById("testHint").textContent = "Test mode — OTP auto-filled: " + res.test_otp;
+      document.getElementById("testHint").classList.add("show");
+      fillOtp(res.test_otp);
+    } else {
+      document.getElementById("testHint").classList.remove("show");
+    }
+    startResendTimer();
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Get OTP";
+  }
+}
+function fillOtp(code) {
+  var inputs = document.querySelectorAll(".otp-input");
+  for (var i = 0; i < inputs.length && i < code.length; i++) inputs[i].value = code[i];
+  if (code.length === 6) document.getElementById("verifyOtpBtn").focus();
+}
+function startResendTimer() {
+  resendSeconds = 30;
+  document.getElementById("resendLink").classList.add("hidden");
+  clearInterval(state.timer);
+  state.timer = setInterval(function(){
+    resendSeconds--;
+    if (resendSeconds <= 0) {
+      clearInterval(state.timer);
+      document.getElementById("resendTimer").textContent = "";
+      document.getElementById("resendLink").classList.remove("hidden");
+    } else {
+      document.getElementById("resendTimer").textContent = "Resend in " + resendSeconds + "s";
+    }
+  }, 1000);
+}
+async function verifyOtp() {
+  var code = "";
+  document.querySelectorAll(".otp-input").forEach(function(i){ code += i.value; });
+  if (code.length !== 6) { showError("Enter the 6-digit OTP"); return; }
+  var btn = document.getElementById("verifyOtpBtn");
+  btn.disabled = true; btn.textContent = "Verifying...";
+  try {
+    var res = await api("verify_otp_login", { phone: state.phone, otp: code });
+    state.rider = res;
+    await loadDashboard();
+    showDashboard();
+    toast("Logged in");
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Verify & Login";
+  }
+}
+
+/* ---------------- Dashboard ---------------- */
+async function loadDashboard() {
+  try {
+    var profile = await api("get_rider_profile", {}, { method: "GET" });
+    if (profile) {
+      state.profile = profile;
+      document.getElementById("riderName").textContent = profile.rider_name || "Rider";
+      document.getElementById("riderPhone").textContent = "+91 " + (profile.phone || "");
+      document.getElementById("statToday").textContent = profile.today_deliveries || 0;
+      document.getElementById("statTotal").textContent = profile.total_deliveries || 0;
+      document.getElementById("statEarnings").textContent = "₹" + (profile.earnings || 0);
+      if (profile.profile_image) {
+        var av = document.getElementById("avatarEl");
+        av.innerHTML = ""; var img = document.createElement("img");
+        img.src = profile.profile_image; av.appendChild(img);
+      }
+      setRiderStatus(profile.is_online);
+      document.getElementById("riderStatusText").textContent = profile.status || "Available";
+    }
+  } catch (e) { /* ignore */ }
+  await loadTasks();
+}
+async function refreshProfile() {
+  try {
+    state.profile = await api("get_rider_profile", {}, { method: "GET" });
+    loadProfile();
+    // Update dashboard header
+    var p = state.profile || {};
+    document.getElementById("riderName").textContent = p.rider_name || "Rider";
+    document.getElementById("riderPhone").textContent = "+91 " + (p.phone || "");
+    document.getElementById("statToday").textContent = p.today_deliveries || 0;
+    document.getElementById("statTotal").textContent = p.total_deliveries || 0;
+    document.getElementById("statEarnings").textContent = "₹" + (p.earnings || 0);
+    if (p.profile_image) {
+      setAvatarImg("avatarEl", p.profile_image);
+    }
+  } catch (e) { /* ignore */ }
+}
+function setRiderStatus(online) {
+  document.getElementById("onlineDot").className = "online-dot" + (online ? "" : " offline-dot");
+  document.getElementById("onlineLabel").textContent = online ? "Online" : "Offline";
+  document.getElementById("navOnlineLabel").textContent = online ? "Go Offline" : "Go Online";
+  document.getElementById("navOnlineIcon").textContent = online ? "⚡" : "🌙";
+}
+async function loadTasks() {
+  var listEl = document.getElementById("taskList");
+  try {
+    var tasks = await api("get_my_tasks", state.currentTab ? { status: state.currentTab } : {}, { method: "GET" });
+    state.tasks = tasks || [];
+  } catch (e) {
+    state.tasks = [];
+  }
+  renderTasks();
+}
+function renderTasks() {
+  var listEl = document.getElementById("taskList");
+  if (!state.tasks.length) {
+    listEl.innerHTML = '<div class="empty"><div class="emoji">📦</div>' +
+      (state.currentTab ? "No " + state.currentTab + " tasks" : "No tasks yet") + "</div>";
+    return;
+  }
+  var html = "";
+  state.tasks.forEach(function(t) {
+    var statusClass = t.status === "Assigned" ? "st-Assigned"
+      : t.status === "Picked Up" ? "st-Picked"
+      : t.status === "Out for Delivery" ? "st-Out"
+      : t.status === "Delivered" ? "st-Delivered"
+      : t.status === "Failed" ? "st-Failed" : "";
+    var addr = (t.delivery_address || "").replace(/\n/g, ", ");
+    var actions = "";
+    if (t.status === "Assigned") {
+      actions = '<div class="task-actions"><button class="btn btn-sm" onclick="doStatus(\'' + esc(t.name) + '\',\'Picked Up\')">📦 Pick Up</button></div>';
+    } else if (t.status === "Picked Up") {
+      actions = '<div class="task-actions"><button class="btn btn-sm btn-amber" onclick="doStatus(\'' + esc(t.name) + '\',\'Out for Delivery\')">🚚 Start Delivery</button></div>';
+    } else if (t.status === "Out for Delivery") {
+      actions = '<div class="task-actions"><button class="btn btn-sm btn-green" onclick="openDeliverModal(\'' + esc(t.name) + '\')">✅ Mark Delivered</button>' +
+                '<button class="btn btn-sm" style="background:#fee2e2;color:var(--red);" onclick="doStatus(\'' + esc(t.name) + '\',\'Failed\')">✕ Failed</button></div>';
+    } else if (t.status === "Picked Up" || t.status === "Assigned") {
+      actions = '<div class="task-actions"><button class="btn btn-sm" style="background:#fee2e2;color:var(--red);" onclick="doStatus(\'' + esc(t.name) + '\',\'Failed\')">✕ Failed</button></div>';
+    }
+    html += '<div class="task-card">' +
+      '<div class="task-head"><span class="task-order">Order ' + esc(t.marketplace_order || t.name) + '</span>' +
+      '<span class="task-status ' + statusClass + '">' + esc(t.status) + '</span></div>' +
+      '<div class="task-cust">👤 ' + esc(t.customer_name || "Customer") + (t.customer_phone ? " · " + esc(t.customer_phone) : "") + '</div>' +
+      '<div class="task-addr">📍 ' + esc(addr) + (t.city ? ", " + esc(t.city) : "") + (t.pincode ? " - " + esc(t.pincode) : "") + '</div>' +
+      (t.cod_amount ? '<div class="task-meta"><span>💵 COD: ₹' + esc(t.cod_amount) + '</span><span>💰 Payout: ₹' + esc(t.payout || 0) + '</span></div>' : "") +
+      actions + '</div>';
+  });
+  listEl.innerHTML = html;
+}
+function setTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll(".tab").forEach(function(el){
+    el.classList.toggle("active", el.getAttribute("data-tab") === tab);
+  });
+  loadTasks();
+}
+async function doStatus(name, status, notes) {
+  try {
+    await api("update_task_status", { task: name, status: status, notes: notes || "" });
+    toast("Status → " + status);
+    loadTasks(); loadDashboard();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------------- Deliver modal (POD + COD) ---------------- */
+var podFile = null;
+var codPollTimer = null;
+function openDeliverModal(name) {
+  state.podTask = name;
+  var t = state.tasks.find(function(x){ return x.name === name; }) || {};
+  // COD & unpaid -> payment screen first
+  if (t.payment_mode === "COD" && t.cod_payment_status !== "Paid") {
+    return openCodPayment(name, t);
+  }
+  // COD & paid but OTP not yet verified -> go straight to OTP stage
+  if (t.payment_mode === "COD" && !t.cod_otp_verified) {
+    return openCodOtpStage(name, t);
+  }
+  showPodForm(name, t);
+}
+function openCodOtpStage(name, t) {
+  podFile = null;
+  document.getElementById("modalTitle").textContent = "Verify Delivery OTP";
+  document.getElementById("modalBody").innerHTML =
+    '<div class="cod-paid-banner">💵 COD ₹' + esc(t.cod_amount || 0) + ' · Payment collected ✓</div>' +
+    '<div id="codOtpStage">' +
+    '<div class="cod-otp-wrap"><div class="cod-hint">Enter the OTP sent to the customer</div>' +
+    '<input class="input" id="codOtpInput" placeholder="Enter 6-digit OTP" inputmode="numeric" maxlength="6"></div>' +
+    '<div class="cod-otp-actions"><button class="btn btn-sm" onclick="resendCodOtp()">Resend OTP</button>' +
+    '<button class="btn btn-sm btn-green" onclick="verifyCodOtp()">Verify OTP</button></div>' +
+    '</div>' +
+    '<div id="codPodStage" class="hidden"></div>';
+  document.getElementById("taskModal").classList.remove("hidden");
+}
+function showPodForm(name, t) {
+  podFile = null;
+  document.getElementById("modalTitle").textContent = "Mark Delivered";
+  var codBanner = (t.payment_mode === "COD")
+    ? '<div class="cod-paid-banner">💵 COD ₹' + esc(t.cod_amount || 0) + ' · Payment collected ✓</div>' : "";
+  document.getElementById("modalBody").innerHTML =
+    codBanner +
+    '<div class="field"><label>Proof of Delivery (photo)</label>' +
+    '<input type="file" id="podInput" accept="image/*" onchange="onPodPick(this)">' +
+    '<img class="pod-preview hidden" id="podPreview"></div>' +
+    '<div class="field"><label>Notes (optional)</label><input class="input" id="podNotes" placeholder="Any delivery note"></div>' +
+    '<button class="btn btn-green" onclick="confirmDeliver()">Confirm Delivered</button>';
+  document.getElementById("taskModal").classList.remove("hidden");
+}
+function openCodPayment(name, t) {
+  podFile = null;
+  document.getElementById("modalTitle").textContent = "Collect COD Payment";
+  document.getElementById("modalBody").innerHTML =
+    '<div class="cod-pay-wrap">' +
+    '<div class="cod-amount">₹' + esc(t.cod_amount || 0) + '</div>' +
+    '<div class="cod-hint">Ask the customer to scan this QR and pay</div>' +
+    '<div class="cod-qr-box" id="codQrBox"><div class="spinner"></div><div>Loading QR…</div></div>' +
+    '<div class="cod-qr-status" id="codQrStatus"></div>' +
+    '<button class="btn btn-sm btn-outline" onclick="pollCodPayment()" id="codRefreshBtn" style="display:none;">↻ Check Payment</button>' +
+    '</div>' +
+    '<div id="codOtpStage" class="hidden"></div>' +
+    '<div id="codPodStage" class="hidden"></div>';
+  document.getElementById("taskModal").classList.remove("hidden");
+  loadCodQr(name);
+}
+async function loadCodQr(name) {
+  try {
+    var qr = await api("get_cod_qr", { task: name });
+    if (qr.already_paid || qr.paid) { codPaymentDone(name); return; }
+    var box = document.getElementById("codQrBox");
+    var st = document.getElementById("codQrStatus");
+    if (qr.image_url) {
+      box.innerHTML = '<img src="' + esc(qr.image_url) + '" alt="COD QR" class="cod-qr-img">';
+      st.textContent = qr.fallback ? "UPI QR (manual) — confirm once customer pays" : "Single-use · expires in 2h";
+      var rb = document.getElementById("codRefreshBtn");
+      if (rb) {
+        if (qr.fallback) { rb.textContent = "💵 Mark Payment Received"; rb.setAttribute("onclick", "markFallbackPaid()"); }
+        rb.style.display = "";
+      }
+      if (qr.fallback) { stopCodPoll(); } else { startCodPoll(name); }
+    } else {
+      box.innerHTML = '<div class="cod-qr-fallback">' + esc(qr.error || "Could not generate QR. Try again.") + '</div>';
+      st.textContent = "";
+    }
+  } catch (e) {
+    document.getElementById("codQrBox").innerHTML = '<div class="cod-qr-fallback">' + esc(cleanMsg(e.message)) + '</div>';
+  }
+}
+function startCodPoll(name) {
+  stopCodPoll();
+  codPollTimer = setInterval(function(){ pollCodPayment(name, true); }, 8000);
+}
+function stopCodPoll() {
+  if (codPollTimer) { clearInterval(codPollTimer); codPollTimer = null; }
+}
+async function pollCodPayment(name, silent) {
+  if (!name) name = state.podTask;
+  try {
+    var r = await api("check_cod_payment", { task: name });
+    if (r.paid) { stopCodPoll(); codPaymentDone(name); }
+    else if (r.fallback) {
+      // UPI fallback QR: no Razorpay polling — offer manual confirmation
+      stopCodPoll();
+      var st = document.getElementById("codQrStatus");
+      if (st) st.textContent = "UPI QR (manual) — confirm once customer pays";
+      var rb = document.getElementById("codRefreshBtn");
+      if (rb) { rb.textContent = "💵 Mark Payment Received"; rb.style.display = ""; rb.setAttribute("onclick", "markFallbackPaid()"); }
+      if (!silent) toast("Manual UPI QR — confirm payment when received");
+    }
+    else if (!silent) toast("Payment not received yet");
+  } catch (e) {
+    if (!silent) toast(e.message);
+  }
+}
+async function markFallbackPaid() {
+  try {
+    await api("mark_cod_paid", { task: state.podTask });
+    toast("✅ Payment marked received");
+    codPaymentDone(state.podTask);
+  } catch (e) { toast(e.message); }
+}
+function codPaymentDone(name) {
+  stopCodPoll();
+  var t = state.tasks.find(function(x){ return x.name === name; }) || {};
+  t.cod_payment_status = "Paid";
+  // Show OTP stage
+  document.getElementById("codOtpStage").className = "";
+  document.getElementById("codOtpStage").innerHTML =
+    '<div class="field" style="margin-top:14px;"><label>Delivery OTP (sent to customer)</label>' +
+    '<input class="input" id="codOtpInput" placeholder="Enter 6-digit OTP" inputmode="numeric" maxlength="6"></div>' +
+    '<div class="cod-otp-actions"><button class="btn btn-sm" onclick="resendCodOtp()">Resend OTP</button>' +
+    '<button class="btn btn-sm btn-green" onclick="verifyCodOtp()">Verify OTP</button></div>';
+  document.getElementById("codQrBox").innerHTML = '<div class="cod-paid-ok">✅ Payment received · ₹' + esc(t.cod_amount || 0) + '</div>';
+  document.getElementById("codQrStatus").textContent = "";
+  document.getElementById("codRefreshBtn").style.display = "none";
+}
+async function resendCodOtp() {
+  try {
+    var r = await api("send_cod_otp", { task: state.podTask });
+    if (r.test_otp) { toast("OTP sent (test: " + r.test_otp + ")"); }
+    else toast(r.message || "OTP sent to customer");
+  } catch (e) { toast(e.message); }
+}
+async function verifyCodOtp() {
+  var otp = document.getElementById("codOtpInput").value.trim();
+  if (otp.length !== 6) { toast("Enter the 6-digit OTP"); return; }
+  try {
+    await api("verify_cod_otp", { task: state.podTask, otp: otp });
+    toast("✅ OTP verified");
+    codPodStage();
+  } catch (e) { toast(e.message); }
+}
+function codPodStage() {
+  var t = state.tasks.find(function(x){ return x.name === state.podTask; }) || {};
+  document.getElementById("codOtpStage").className = "hidden";
+  document.getElementById("codPodStage").className = "";
+  document.getElementById("codPodStage").innerHTML =
+    '<div class="cod-pod-head">📸 Take photo of delivered parcel</div>' +
+    '<div class="field"><input type="file" id="podInput" accept="image/*" onchange="onPodPick(this)">' +
+    '<img class="pod-preview hidden" id="podPreview"></div>' +
+    '<div class="field"><label>Notes (optional)</label><input class="input" id="podNotes" placeholder="Any delivery note"></div>' +
+    '<button class="btn btn-green" onclick="confirmDeliver()">Confirm Delivered</button>';
+}
+function onPodPick(input) {
+  podFile = input.files[0];
+  if (podFile) {
+    var preview = document.getElementById("podPreview");
+    if (preview) { preview.src = URL.createObjectURL(podFile); preview.classList.remove("hidden"); }
+  }
+}
+async function confirmDeliver() {
+  var notesEl = document.getElementById("podNotes");
+  var notes = notesEl ? notesEl.value : "";
+  var proofUrl = "";
+  try {
+    if (podFile) { proofUrl = await uploadFile(podFile); }
+    await api("confirm_delivery", { task: state.podTask, notes: notes, proof: proofUrl });
+    closeTaskModal();
+    toast("🎉 Delivered!");
+    loadTasks(); loadDashboard();
+  } catch (e) { toast(e.message); }
+}
+async function uploadFile(file) {
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("doctype", "Delivery Task");
+  var res = await fetch("/api/method/upload_file", {
+    method: "POST", body: fd, credentials: "include", headers: { "X-Frappe-CSRF-Token": getCsrf() }
+  });
+  var data = await res.json();
+  if (data.exception) throw new Error(cleanMsg(data.exception));
+  return data.message.file_url;
+}
+function closeTaskModal() {
+  stopCodPoll();
+  document.getElementById("taskModal").classList.add("hidden");
+}
+
+/* ---------------- Bottom nav ---------------- */
+async function toggleOnline() {
+  try {
+    var profile = await api("get_rider_profile", {}, { method: "GET" });
+    var next = profile && profile.is_online ? 0 : 1;
+    await api("update_rider_profile", { is_online: next });
+    setRiderStatus(!!next);
+    loadDashboard();
+    toast(next ? "You are now Online" : "You are now Offline");
+  } catch (e) { toast(e.message); }
+}
+function goTo(section) {
+  // Hide all screens
+  ["dashScreen", "profileScreen", "payoutScreen", "settingsScreen"].forEach(function(id) {
+    document.getElementById(id).classList.add("hidden");
+  });
+  // Reset bottom-nav active state
+  document.querySelectorAll(".nav-item").forEach(function(el) {
+    el.classList.toggle("active", section === "dashboard");
+  });
+  var target = section === "dashboard" ? "dashScreen"
+    : section === "profile" ? "profileScreen"
+    : section === "payout" ? "payoutScreen"
+    : section === "settings" ? "settingsScreen" : "dashScreen";
+  document.getElementById(target).classList.remove("hidden");
+  if (section === "dashboard") { loadTasks(); }
+  if (section === "profile") { loadProfile(); }
+  if (section === "payout") { loadPayouts(); }
+  if (section === "settings") { loadSettings(); }
+  if (section === "profile" || section === "payout" || section === "settings") {
+    window.scrollTo(0, 0);
+  }
+}
+function openProfile() { goTo("profile"); }
+
+/* ---------------- Profile ---------------- */
+function loadProfile() {
+  var profile = state.profile || {};
+  setVal("pfName", profile.rider_name);
+  setVal("pfPhone", profile.phone);
+  setVal("pfEmail", profile.email);
+  setVal("pfAadhaar", profile.aadhaar_number);
+  setVal("pfVehicle", profile.vehicle_type);
+  setVal("pfVehicleNo", profile.vehicle_number);
+  setVal("pfLocation", profile.current_location);
+  setVal("pfAccHolder", profile.account_holder);
+  setVal("pfBank", profile.bank_name);
+  setVal("pfAccNo", profile.account_number);
+  setVal("pfIfsc", profile.ifsc_code);
+  setVal("pfUpi", profile.upi_id);
+  if (profile.profile_image) {
+    setAvatarImg("profileAvatar", profile.profile_image);
+  } else {
+    document.getElementById("profileAvatar").textContent = "🛵";
+  }
+}
+function setVal(id, val) {
+  var el = document.getElementById(id);
+  if (el) el.value = val == null ? "" : val;
+}
+function setAvatarImg(id, url) {
+  var el = document.getElementById(id);
+  el.innerHTML = ""; var img = document.createElement("img");
+  img.src = url; img.style.width = "100%"; img.style.height = "100%"; img.style.objectFit = "cover";
+  img.style.borderRadius = "50%"; el.appendChild(img);
+}
+async function saveProfile() {
+  var params = {
+    rider_name: gv("pfName"), phone: gv("pfPhone"), email: gv("pfEmail"),
+    aadhaar_number: gv("pfAadhaar"), vehicle_type: gv("pfVehicle"),
+    vehicle_number: gv("pfVehicleNo"), current_location: gv("pfLocation"),
+    account_holder: gv("pfAccHolder"), bank_name: gv("pfBank"),
+    account_number: gv("pfAccNo"), ifsc_code: gv("pfIfsc"), upi_id: gv("pfUpi"),
+  };
+  try {
+    await api("update_rider_profile", params);
+    await refreshProfile();
+    toast("✅ Profile saved");
+  } catch (e) { toast(e.message); }
+}
+function gv(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+var profilePhotoFile = null;
+function onProfilePhotoPick(input) {
+  if (!input.files[0]) return;
+  profilePhotoFile = input.files[0];
+  var preview = document.getElementById("profileAvatar");
+  var url = URL.createObjectURL(profilePhotoFile);
+  var img = document.createElement("img");
+  img.src = url; img.style.width = "100%"; img.style.height = "100%"; img.style.objectFit = "cover";
+  img.style.borderRadius = "50%"; preview.innerHTML = ""; preview.appendChild(img);
+  toast("Photo selected — tap Save Profile");
+}
+async function saveProfilePhoto() {
+  if (!profilePhotoFile) { toast("No photo selected"); return; }
+  try {
+    var url = await uploadProfilePhoto(profilePhotoFile);
+    await api("upload_profile_image", { file_url: url });
+    await refreshProfile();
+    toast("📷 Photo updated");
+  } catch (e) { toast(e.message); }
+}
+async function uploadProfilePhoto(file) {
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("doctype", "Rider");
+  var res = await fetch("/api/method/upload_file", {
+    method: "POST", body: fd, credentials: "include", headers: { "X-Frappe-CSRF-Token": getCsrf() }
+  });
+  var data = await res.json();
+  if (data.exception) throw new Error(cleanMsg(data.exception));
+  return data.message.file_url;
+}
+
+/* ---------------- Payouts ---------------- */
+async function loadPayouts() {
+  // Always refresh the profile first so the "Available Earnings" balance is current
+  try {
+    state.profile = await api("get_rider_profile", {}, { method: "GET" });
+    loadProfile();
+  } catch (e) { /* keep existing profile */ }
+  var profile = state.profile || {};
+  document.getElementById("pbAmount").textContent = "₹" + (profile.earnings || 0);
+  try {
+    var payouts = await api("get_payouts", {}, { method: "GET" });
+    var listEl = document.getElementById("payoutList");
+    if (!payouts || !payouts.length) {
+      listEl.innerHTML = '<div class="empty"><div class="emoji">💸</div>No payouts yet</div>' +
+        '<div class="empty" style="margin-top:8px;"><div style="font-size:12px;color:var(--muted);">Your earnings are here. Request a payout when you are ready.</div></div>';
+      return;
+    }
+    var html = "";
+    payouts.forEach(function(p) {
+      var date = p.payout_date || (p.creation || "").slice(0, 10);
+      var bankLine = (p.rider_bank_name ? " · " + esc(p.rider_bank_name) : "") +
+                     (p.rider_account_number ? " · " + esc(p.rider_account_number.slice(-4)) : "");
+      var refLine = p.razorpay_payout_id ? '<div class="pi-ref">Razorpay: ' + esc(p.razorpay_payout_id) + '</div>' : "";
+      html += '<div class="payout-item">' +
+        '<div class="pi-left"><div class="pi-amt">₹' + esc(p.amount) + '</div>' +
+        '<div class="pi-date">' + esc(date) + (p.payment_method ? " · " + esc(p.payment_method) : "") + bankLine + '</div>' +
+        refLine + '</div>' +
+        '<span class="pi-status pi-' + esc(p.status) + '">' + esc(p.status) + '</span></div>';
+    });
+    listEl.innerHTML = html;
+  } catch (e) { toast(e.message); }
+}
+function openPayoutRequest() {
+  var profile = state.profile || {};
+  var earnings = profile.earnings || 0;
+  if (earnings <= 0) { toast("No available earnings to withdraw"); return; }
+  // A Razorpay payout needs a registered bank account (account number + IFSC)
+  var hasBank = profile.account_number && profile.ifsc_code;
+  document.getElementById("modalTitle").textContent = "Request Payout";
+  document.getElementById("modalBody").innerHTML =
+    '<div class="field"><label>Available: ₹' + esc(earnings) + '</label>' +
+    '<input class="input" id="payoutAmt" type="number" inputmode="decimal" placeholder="Amount to withdraw" min="1" max="' + esc(earnings) + '"></div>' +
+    '<div class="field"><label>Payment Method</label>' +
+    '<select class="input" id="payoutMethod"><option>Bank Transfer</option><option>UPI</option></select></div>' +
+    (hasBank
+      ? '<div style="font-size:12px;color:var(--green);margin:6px 0;">🏦 Payout to: ' + esc(profile.bank_name || "Bank") + ' ••••' + esc(String(profile.account_number || "").slice(-4)) + '</div>'
+      : '<div style="font-size:12px;color:var(--red);margin:6px 0;">⚠️ Add your bank account + IFSC in Profile before requesting a payout</div>') +
+    '<button class="btn btn-green" onclick="confirmPayout()">Submit Request</button>';
+  document.getElementById("taskModal").classList.remove("hidden");
+  state.podTask = null;
+}
+async function confirmPayout() {
+  var amount = document.getElementById("payoutAmt").value;
+  var method = document.getElementById("payoutMethod").value;
+  if (!amount || parseFloat(amount) <= 0) { toast("Enter a valid amount"); return; }
+  try {
+    var res = await api("request_payout", { amount: amount, payment_method: method });
+    closeTaskModal();
+    var rz = res.razorpay || {};
+    if (rz.processed && rz.status === "Processing") {
+      toast("✅ Payout " + res.payout + " submitted to Razorpay (₹" + amount + " to bank)");
+    } else if (rz.processed && rz.status === "Rejected") {
+      toast("⚠️ Payout " + res.payout + " rejected: " + (rz.detail || "Razorpay error"));
+    } else {
+      toast("Payout requested — " + res.payout);
+    }
+    await refreshProfile();
+    loadPayouts();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------------- Settings ---------------- */
+async function loadSettings() {
+  try {
+    var s = await api("get_rider_settings", {}, { method: "GET" });
+    if (s) {
+      setVal("stLang", s.preferred_language);
+      document.getElementById("stNotif").checked = !!s.notifications_enabled;
+      document.getElementById("stAccept").checked = !!s.accept_orders;
+    }
+  } catch (e) { toast(e.message); }
+  var profile = state.profile || {};
+  document.getElementById("stOnlineLabel").textContent =
+    profile.is_online ? "⚡ Go Offline" : "⚡ Go Online";
+}
+async function saveSettings() {
+  try {
+    await api("update_rider_settings", {
+      preferred_language: gv("stLang"),
+      notifications_enabled: document.getElementById("stNotif").checked ? 1 : 0,
+      accept_orders: document.getElementById("stAccept").checked ? 1 : 0,
+    });
+    toast("✅ Settings saved");
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------------- Logout ---------------- */
+async function logout() {
+  try { await api("logout", {}, { method: "GET" }); } catch (e) { /* ignore */ }
+  location.reload();
+}
+
+/* ---------------- Boot ---------------- */
+function showDashboard() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("dashScreen").classList.remove("hidden");
+}
+async function boot() {
+  try {
+    var res = await api("otp_login_status", {}, { method: "GET" });
+    if (res && res.logged_in) {
+      await loadDashboard();
+      showDashboard();
+    }
+  } catch (e) { /* guest */ }
+  // OTP input chaining
+  var inputs = document.querySelectorAll(".otp-input");
+  inputs.forEach(function(inp, idx) {
+    inp.addEventListener("input", function() {
+      if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+    });
+    inp.addEventListener("keydown", function(ev) {
+      if (ev.key === "Backspace" && !inp.value && idx > 0) inputs[idx - 1].focus();
+      if (ev.key === "Enter") verifyOtp();
+    });
+  });
+  document.getElementById("phoneInput").addEventListener("keydown", function(ev) {
+    if (ev.key === "Enter") sendOtp();
+  });
+}
+boot();
+</script>
+</body>
+</html>

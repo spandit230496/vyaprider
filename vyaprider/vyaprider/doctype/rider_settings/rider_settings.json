@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 11:16:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "otp_config_section",
+  "otp_length",
+  "otp_expiry_minutes",
+  "resend_cooldown_seconds",
+  "max_attempts",
+  "sms_section",
+  "test_mode",
+  "api_key",
+  "api_secret",
+  "sender_id",
+  "base_url",
+  "otp_template",
+  "delivery_config_section",
+  "delivery_payout_per_order",
+  "cod_qr_name",
+  "cod_merchant_upi"
+ ],
+ "fields": [
+  {
+   "fieldname": "otp_config_section",
+   "fieldtype": "Section Break",
+   "label": "OTP Configuration"
+  },
+  {
+   "default": "6",
+   "fieldname": "otp_length",
+   "fieldtype": "Int",
+   "label": "OTP Length"
+  },
+  {
+   "default": "5",
+   "fieldname": "otp_expiry_minutes",
+   "fieldtype": "Int",
+   "label": "OTP Expiry (minutes)"
+  },
+  {
+   "default": "30",
+   "fieldname": "resend_cooldown_seconds",
+   "fieldtype": "Int",
+   "label": "Resend Cooldown (seconds)"
+  },
+  {
+   "default": "5",
+   "fieldname": "max_attempts",
+   "fieldtype": "Int",
+   "label": "Max Attempts"
+  },
+  {
+   "fieldname": "sms_section",
+   "fieldtype": "Section Break",
+   "label": "SMS Provider"
+  },
+  {
+   "default": "1",
+   "fieldname": "test_mode",
+   "fieldtype": "Check",
+   "label": "Test Mode",
+   "description": "When enabled, OTPs are logged (and returned in the API for development) instead of sent."
+  },
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "fieldname": "api_secret",
+   "fieldtype": "Password",
+   "label": "API Secret"
+  },
+  {
+   "fieldname": "sender_id",
+   "fieldtype": "Data",
+   "label": "Sender ID"
+  },
+  {
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Base URL"
+  },
+  {
+   "default": "Your VyapRider OTP is {otp}. Valid for {minutes} minutes.",
+   "fieldname": "otp_template",
+   "fieldtype": "Small Text",
+   "label": "OTP Template"
+  },
+  {
+   "fieldname": "delivery_config_section",
+   "fieldtype": "Section Break",
+   "label": "Delivery Configuration"
+  },
+  {
+   "default": "30",
+   "fieldname": "delivery_payout_per_order",
+   "fieldtype": "Currency",
+   "label": "Delivery Payout per Order (INR)"
+  },
+  {
+   "default": "VyapRider COD",
+   "fieldname": "cod_qr_name",
+   "fieldtype": "Data",
+   "label": "COD QR Display Name",
+   "description": "Label shown on the Razorpay QR code customers scan for COD."
+  },
+  {
+   "fieldname": "cod_merchant_upi",
+   "fieldtype": "Data",
+   "label": "COD Merchant UPI ID (fallback)",
+   "description": "If Razorpay QR is unavailable (e.g. UPI not enabled), a local UPI QR is generated using this UPI ID so COD can still be collected. Leave blank to disable the fallback."
+  },
+  {
+   "fieldname": "razorpay_payout_section",
+   "fieldtype": "Section Break",
+   "label": "Razorpay Payouts"
+  },
+  {
+   "default": "0",
+   "fieldname": "razorpay_payouts_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Razorpay Payouts",
+   "description": "When enabled, payout requests are processed via the Razorpay Payouts API to the rider's registered bank account."
+  },
+  {
+   "default": "0",
+   "fieldname": "razorpay_payouts_test_mode",
+   "fieldtype": "Check",
+   "label": "Test Mode",
+   "description": "When enabled, payouts are logged (not actually disbursed)."
+  },
+  {
+   "fieldname": "razorpay_key_id",
+   "fieldtype": "Data",
+   "label": "Razorpay Key ID"
+  },
+  {
+   "fieldname": "razorpay_key_secret",
+   "fieldtype": "Password",
+   "label": "Razorpay Key Secret"
+  },
+  {
+   "fieldname": "razorpay_x_account_number",
+   "fieldtype": "Data",
+   "label": "Razorpay X Account Number",
+   "description": "The RazorpayX current account number to debit from (from the RazorpayX Dashboard)."
+  },
+  {
+   "default": "IMPS",
+   "fieldname": "razorpay_payout_mode",
+   "fieldtype": "Select",
+   "label": "Payout Mode",
+   "options": "IMPS\nNEFT\nRTGS"
+  },
+  {
+   "default": "payout",
+   "fieldname": "razorpay_payout_purpose",
+   "fieldtype": "Select",
+   "label": "Payout Purpose",
+   "options": "payout\nsalary\nvendor bill\nrefund\ncashback"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-01 11:16:00.000000",
+ "modified_by": "Administrator",
+ "module": "VyapRider",
+ "name": "Rider Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Rider Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

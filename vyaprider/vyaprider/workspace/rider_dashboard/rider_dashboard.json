@@ -1,0 +1,178 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ridBlock0001\", \"type\": \"custom_block\", \"data\": {\"custom_block_name\": \"Rider Overview\", \"col\": 12}}, {\"id\": \"ridCard0001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Riders\", \"col\": 3}}, {\"id\": \"ridCard0002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Pending Tasks\", \"col\": 3}}, {\"id\": \"ridCard0003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"In Delivery\", \"col\": 3}}, {\"id\": \"ridCard0004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Delivered Today\", \"col\": 3}}]",
+ "creation": "2026-12-01 16:19:32.059776",
+ "custom_blocks": [
+  {
+   "custom_block_name": "Rider Overview"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "car",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Rider Dashboard",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Riders",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Rider List",
+   "link_count": 3,
+   "link_to": "Rider",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "New Rider",
+   "link_count": 3,
+   "link_to": "Rider",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Rider Settings",
+   "link_count": 3,
+   "link_to": "Rider Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Delivery Tasks",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "All Tasks",
+   "link_count": 4,
+   "link_to": "Delivery Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Pending Tasks",
+   "link_count": 4,
+   "link_to": "Delivery Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Assigned Tasks",
+   "link_count": 4,
+   "link_to": "Delivery Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Delivered Tasks",
+   "link_count": 4,
+   "link_to": "Delivery Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-01 16:19:32.059776",
+ "modified_by": "Administrator",
+ "module": "VyapRider",
+ "name": "Rider Dashboard",
+ "number_cards": [
+  {
+   "number_card_name": "Active Riders"
+  },
+  {
+   "number_card_name": "Pending Tasks"
+  },
+  {
+   "number_card_name": "In Delivery"
+  },
+  {
+   "number_card_name": "Delivered Today"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Rider Admin"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 40.0,
+ "shortcuts": [
+  {
+   "color": "#8b5cf6",
+   "doc_view": "List",
+   "label": "All Tasks",
+   "link_to": "Delivery Task",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "#3b82f6",
+   "doc_view": "New",
+   "label": "New Rider",
+   "link_to": "Rider",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "#6b7280",
+   "doc_view": "List",
+   "label": "Rider Settings",
+   "link_to": "Rider Settings",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "#10b981",
+   "doc_view": "New",
+   "label": "New Task",
+   "link_to": "Delivery Task",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Rider Dashboard",
+ "type": "Workspace"
+}
