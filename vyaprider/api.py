@@ -186,20 +186,31 @@ def update_rider_profile(**kwargs):
 
 
 @frappe.whitelist()
-def upload_profile_image(file_url):
-    """Attach a profile photo to the current rider."""
+def upload_profile_image(filedata=None, file_url=None):
+    """Attach a profile photo to the current rider (compressed, storage-agnostic)."""
     user = frappe.session.user
     if user == "Guest":
         frappe.throw(_("Not logged in"), frappe.PermissionError)
     rider = frappe.db.get_value("Rider", {"user": user}, "name")
     if not rider:
         frappe.throw(_("Rider profile not found"), frappe.ValidationError)
+    # Prefer the vyapcart storage service if available (compression + pluggable
+    # backend); fall back to a plain URL attach if the app is not installed.
+    try:
+        from vyapcart.storage_service import get_file_bytes_from_upload, upload_image
+        file_bytes, filename, content_type = get_file_bytes_from_upload(filedata, file_url)
+        # Attach the File record to the Rider doc so cleanup never deletes it.
+        url = upload_image(file_bytes, filename, content_type, subfolder="rider_image", dt="Rider", dn=rider)
+    except Exception:
+        if not file_url:
+            frappe.throw(_("Provide filedata or file_url."))
+        url = file_url
     doc = frappe.get_doc("Rider", rider)
-    doc.profile_image = file_url
+    doc.profile_image = url
     doc.flags.ignore_permissions = True
     doc.save(ignore_permissions=True)
     frappe.db.commit()
-    return {"ok": True, "profile_image": file_url}
+    return {"ok": True, "profile_image": url}
 
 
 # ------------------------------------------------------------- Payouts
